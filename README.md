@@ -1,6 +1,6 @@
 # UniVoice Campus
 
-A text-first Amharic university-document assistant for a two-hour hackathon prototype.
+A text-first Amharic university-document assistant for  hackathon prototype.
 
 ## Stack
 
