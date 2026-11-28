@@ -1,0 +1,90 @@
+:root {
+  font-family: "Noto Sans Ethiopic", "Segoe UI", sans-serif;
+  color: #172033;
+  background: #f4f7fb;
+  line-height: 1.5;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+section {
+  background: white;
+  border: 2px solid #d7deea;
+  border-radius: 10px;
+  margin: 16px 0;
+  padding: 20px;
+}
+
+form {
+  display: grid;
+  gap: 10px;
+}
+
+textarea,
+input,
+button {
+  font: inherit;
+}
+
+textarea,
+input {
+  width: 100%;
+  border: 2px solid #697a96;
+  border-radius: 6px;
+  padding: 10px;
+  background: white;
+}
+
+button {
+  min-height: 44px;
+  border: 2px solid #174ea6;
+  border-radius: 6px;
+  padding: 8px 14px;
+  background: #174ea6;
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.status {
+  min-height: 24px;
+  font-weight: 700;
+}
+
+.answer {
+  font-size: 1.2rem;
+}
+
+@media (max-width: 600px) {
+  main {
+    padding: 12px;
+  }
+
+  .actions,
+  .actions button {
+    width: 100%;
+  }
+}
