@@ -1,20 +1,12 @@
-def chunk_text(pages: list[dict], chunk_size: int = 900, overlap: int = 150) -> list[dict]:
+def chunk_text(pages: list[tuple[int, str]], size: int = 800, overlap: int = 150) -> list[dict]:
     chunks = []
-
-    for page in pages:
-        text = " ".join(page["text"].split())
-        start = 0
-        while start < len(text):
-            end = min(start + chunk_size, len(text))
-            content = text[start:end].strip()
-            if content:
-                chunks.append(
-                    {
-                        "content": content,
-                        "page_start": page["page"],
-                        "page_end": page["page"],
-                    }
-                )
-            start = end - overlap if end < len(text) else end
-
+    step = max(1, size - overlap)
+    for page_no, text in pages:
+        text = " ".join(text.split())
+        index = 0
+        while index < len(text):
+            piece = text[index : index + size]
+            if piece.strip():
+                chunks.append({"page": page_no, "content": piece.strip()})
+            index += step
     return chunks

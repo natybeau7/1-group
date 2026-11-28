@@ -1,3 +1,3 @@
 insert into storage.buckets (id, name, public)
-values ('university-documents', 'university-documents', false)
+values ('documents', 'documents', false)
 on conflict (id) do nothing;
