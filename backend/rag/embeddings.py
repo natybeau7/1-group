@@ -1,71 +1,75 @@
-from pathlib import Path
+import math
 
-import numpy as np
-
-import threading
+import httpx
 
 from config import settings
 
-MODEL_DIR = Path(__file__).resolve().parents[1] / "models" / "multilingual-e5-small"
-MODEL_FILE = "model_qint8_avx512_vnni.onnx"
-MAX_TOKENS = 512
-
-_session = None
-_tokenizer = None
-_load_lock = threading.Lock()
+GEMINI_EMBED_BASE = "https://generativelanguage.googleapis.com/v1beta/models"
+BATCH_SIZE = 50
 
 
-def _load():
-    global _session, _tokenizer
-    if _session is not None:
-        return _session, _tokenizer
-    with _load_lock:
-        if _session is not None:
-            return _session, _tokenizer
-        import onnxruntime as ort
-        from huggingface_hub import hf_hub_download
-        from tokenizers import Tokenizer
-
-        repo = settings.embedding_model
-        tokenizer_path = MODEL_DIR / "tokenizer.json"
-        model_path = MODEL_DIR / "onnx" / MODEL_FILE
-        if not tokenizer_path.exists():
-            hf_hub_download(repo, "tokenizer.json", local_dir=MODEL_DIR)
-        if not model_path.exists():
-            hf_hub_download(repo, f"onnx/{MODEL_FILE}", local_dir=MODEL_DIR)
-
-        _tokenizer = Tokenizer.from_file(str(tokenizer_path))
-        _tokenizer.enable_truncation(max_length=MAX_TOKENS)
-        _tokenizer.enable_padding(pad_id=_tokenizer.token_to_id("<pad>") or 1, pad_token="<pad>")
-        _session = ort.InferenceSession(str(model_path), providers=["CPUExecutionProvider"])
-    return _session, _tokenizer
+def _normalize(vector: list[float]) -> list[float]:
+    norm = math.sqrt(sum(x * x for x in vector))
+    if norm < 1e-12:
+        return vector
+    return [x / norm for x in vector]
 
 
-def _encode(texts: list[str]) -> list[list[float]]:
-    session, tokenizer = _load()
-    encodings = tokenizer.encode_batch(texts)
-    input_ids = np.array([item.ids for item in encodings], dtype=np.int64)
-    attention_mask = np.array([item.attention_mask for item in encodings], dtype=np.int64)
-    names = {item.name for item in session.get_inputs()}
-    feed = {"input_ids": input_ids, "attention_mask": attention_mask}
-    if "token_type_ids" in names:
-        feed["token_type_ids"] = np.zeros_like(input_ids)
-    hidden = session.run(None, feed)[0]
-    mask = attention_mask[:, :, None].astype(np.float32)
-    pooled = (hidden * mask).sum(axis=1) / np.clip(mask.sum(axis=1), 1e-9, None)
-    norms = np.linalg.norm(pooled, axis=1, keepdims=True)
-    return (pooled / np.clip(norms, 1e-12, None)).tolist()
+def _require_api_key() -> str:
+    if not settings.gemini_api_key:
+        raise RuntimeError("GEMINI_API_KEY is required for embeddings.")
+    return settings.gemini_api_key
 
 
 def embed_passages(texts: list[str]) -> list[list[float]]:
     if not texts:
         return []
+    api_key = _require_api_key()
+    model = settings.gemini_embedding_model
+    url = f"{GEMINI_EMBED_BASE}/{model}:batchEmbedContents"
     vectors: list[list[float]] = []
-    for start in range(0, len(texts), 16):
-        batch = [f"passage: {text}" for text in texts[start : start + 16]]
-        vectors.extend(_encode(batch))
+
+    with httpx.Client(timeout=60.0) as client:
+        for start in range(0, len(texts), BATCH_SIZE):
+            batch = texts[start : start + BATCH_SIZE]
+            payload = {
+                "requests": [
+                    {
+                        "model": f"models/{model}",
+                        "content": {"parts": [{"text": text}]},
+                        "taskType": "RETRIEVAL_DOCUMENT",
+                        "outputDimensionality": settings.embedding_dim,
+                    }
+                    for text in batch
+                ]
+            }
+            response = client.post(
+                url,
+                headers={"x-goog-api-key": api_key, "Content-Type": "application/json"},
+                json=payload,
+            )
+            response.raise_for_status()
+            for item in response.json()["embeddings"]:
+                vectors.append(_normalize(item["values"]))
+
     return vectors
 
 
 def embed_query(text: str) -> list[float]:
-    return _encode([f"query: {text}"])[0]
+    api_key = _require_api_key()
+    model = settings.gemini_embedding_model
+    url = f"{GEMINI_EMBED_BASE}/{model}:embedContent"
+    payload = {
+        "model": f"models/{model}",
+        "content": {"parts": [{"text": text}]},
+        "taskType": "RETRIEVAL_QUERY",
+        "outputDimensionality": settings.embedding_dim,
+    }
+    with httpx.Client(timeout=30.0) as client:
+        response = client.post(
+            url,
+            headers={"x-goog-api-key": api_key, "Content-Type": "application/json"},
+            json=payload,
+        )
+        response.raise_for_status()
+    return _normalize(response.json()["embedding"]["values"])

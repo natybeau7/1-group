@@ -3,10 +3,6 @@ uvicorn[standard]
 python-multipart
 python-dotenv
 pymupdf
-onnxruntime
-tokenizers
-huggingface_hub
-numpy
 supabase
 httpx
 addisai
