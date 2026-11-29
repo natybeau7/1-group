@@ -11,6 +11,7 @@ router = APIRouter()
 
 
 class LoginBody(BaseModel):
+    username: str
     password: str
 
 
@@ -28,8 +29,14 @@ def require_admin(authorization: str | None = Header(default=None)) -> None:
 def login(body: LoginBody):
     if not settings.admin_password or not settings.jwt_secret:
         raise HTTPException(status_code=500, detail="Admin login is not configured.")
-    if not secrets.compare_digest(body.password, settings.admin_password):
-        raise HTTPException(status_code=401, detail="Incorrect password.")
+    username_ok = secrets.compare_digest(body.username, settings.admin_username)
+    password_ok = secrets.compare_digest(body.password, settings.admin_password)
+    if not (username_ok and password_ok):
+        raise HTTPException(status_code=401, detail="Incorrect username or password.")
     expires = datetime.now(timezone.utc) + timedelta(minutes=settings.jwt_expire_minutes)
-    token = jwt.encode({"role": "admin", "exp": expires}, settings.jwt_secret, algorithm="HS256")
+    token = jwt.encode(
+        {"role": "admin", "sub": settings.admin_username, "exp": expires},
+        settings.jwt_secret,
+        algorithm="HS256",
+    )
     return {"token": token}

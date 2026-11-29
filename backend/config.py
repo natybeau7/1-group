@@ -27,6 +27,7 @@ class Settings:
     supabase_service_role_key: str = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "")
     supabase_bucket: str = os.getenv("SUPABASE_BUCKET", "documents")
 
+    admin_username: str = os.getenv("ADMIN_USERNAME", "admin")
     admin_password: str = os.getenv("ADMIN_PASSWORD", "")
     jwt_secret: str = os.getenv("JWT_SECRET", "")
     jwt_expire_minutes: int = _int("JWT_EXPIRE_MINUTES", 240)

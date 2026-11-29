@@ -9,11 +9,11 @@ async function readJson(response) {
   return data;
 }
 
-export function login(password) {
+export function login(username, password) {
   return fetch(`${API_BASE}/admin/login`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ password }),
+    body: JSON.stringify({ username, password }),
   }).then(readJson);
 }
 

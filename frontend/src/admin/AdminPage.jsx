@@ -5,6 +5,7 @@ import { DOCUMENT_TYPES, libraryMessage } from "../documentTypes";
 export default function AdminPage() {
   const [token, setToken] = useState(() => sessionStorage.getItem("adminToken") || "");
   const [password, setPassword] = useState("");
+  const [username, setUsername] = useState("");
   const [documents, setDocuments] = useState([]);
   const [file, setFile] = useState(null);
   const [type, setType] = useState("Exams");
@@ -26,9 +27,10 @@ export default function AdminPage() {
     event.preventDefault();
     setStatus("Checking password...");
     try {
-      const data = await login(password);
+      const data = await login(username, password);
       sessionStorage.setItem("adminToken", data.token);
       setToken(data.token);
+      setUsername("");
       setPassword("");
       setStatus("Signed in.");
     } catch (error) {
@@ -97,6 +99,15 @@ export default function AdminPage() {
           <h1>Admin login</h1>
           <p>Sign in to upload Hawassa University documents.</p>
           <form onSubmit={submitLogin}>
+          <label htmlFor="username">Username</label>
+          <input
+            id="username"
+            type="text"
+            value={username}
+            onChange={(event) => setUsername(event.target.value)}
+            autoComplete="username"
+            required
+          />
           <label htmlFor="password">Password</label>
           <input
             id="password"
@@ -104,6 +115,7 @@ export default function AdminPage() {
             value={password}
             onChange={(event) => setPassword(event.target.value)}
             autoComplete="current-password"
+            required
           />
           <button type="submit">Sign in</button>
         </form>
