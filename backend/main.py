@@ -9,7 +9,11 @@ from routes.documents import router as documents_router
 app = FastAPI(title="University Voice Assistant")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=list(settings.cors_origins),
+     allow_origins=[
+            "http://localhost:5173",           # local dev
+            "https://1-group-usfh.vercel.app", # ← ADD THIS
+            "https://1-group-usfh-ien24clx6-univoice.vercel.app", # ← AND THIS
+        ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -23,3 +27,4 @@ app.include_router(assistant_router, prefix="/assistant", tags=["assistant"])
 @app.get("/health")
 def health():
     return {"ok": True}
+
