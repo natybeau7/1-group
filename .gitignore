@@ -9,3 +9,5 @@ backend/models/
 .env.*
 !.env.example
 *.env.bak.*
+.vercel
+.env*
