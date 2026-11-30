@@ -2,6 +2,9 @@
 
 An accessible, voice-first document assistant for **Hawassa University**, built as a hackathon prototype. Students ask questions in Amharic or English and hear answers grounded in university documents; administrators upload and manage the PDFs the assistant can answer from.
 
+
+**Live Demo:** https://1-group-usfh.vercel.app
+
 ## What it does
 
 - **Student assistant** (`/` and `/assistant`) — a large microphone button, Amharic/English switch, spoken answers, repeat/stop controls, conversation history, and a typed-question fallback. Answers cite the source document and PDF page.
@@ -199,6 +202,20 @@ pytest tests
 - The document types are fixed to Exams, Calendar, Guidelines, and Announcement.
 - Supabase keys stay on the backend; the frontend never talks to Supabase directly.
 - English speech output depends on the browser's available voices.
+
+
+## Credits and open-source acknowledgements
+
+| Tool / Model | Used for |
+| --- | --- |
+| [FastAPI](https://fastapi.tiangolo.com/) | Backend REST API framework |
+| [React 18](https://react.dev/) + [Vite](https://vitejs.dev/) | Frontend UI framework |
+| [PyMuPDF](https://pymupdf.readthedocs.io/) | PDF text extraction |
+| [Supabase](https://supabase.com/) + [pgvector](https://github.com/pgvector/pgvector) | Vector database and file storage |
+| [Google Gemini API](https://ai.google.dev/) | Embeddings (`gemini-embedding-001`) and chat fallback |
+| [Addis AI](https://addisai.et/) | Amharic speech-to-text, chat, and TTS |
+| [Edge TTS](https://github.com/rany2/edge-tts) (`am-ET-MekdesNeural`) | Primary Amharic neural text-to-speech |
+
 
 ## License
 
