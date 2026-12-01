@@ -7,6 +7,8 @@ An accessible, voice-first document assistant for **Hawassa University**, built 
 
 **Pitch Deck:** https://docs.google.com/presentation/d/1Rm8RbW0AmNdBERI3Qm8Amm6g-3YKGyWav7HfPsHVYQo/edit?slide=id.p1#slide=id.p1
 
+**SRS:** https://drive.google.com/file/d/17rrIsBRW3QRNS_Hqi8EMnGekbZB7MVAD/view?usp=sharing
+
 ## What it does
 
 - **Student assistant** (`/` and `/assistant`) — a large microphone button, Amharic/English switch, spoken answers, repeat/stop controls, conversation history, and a typed-question fallback. Answers cite the source document and PDF page.
