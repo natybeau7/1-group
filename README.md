@@ -7,6 +7,8 @@ An accessible, voice-first document assistant for **Hawassa University**, built 
 
 **Pitch Deck:** https://docs.google.com/presentation/d/1Rm8RbW0AmNdBERI3Qm8Amm6g-3YKGyWav7HfPsHVYQo/edit?slide=id.p1#slide=id.p1
 
+**Demo Video:** https://drive.google.com/file/d/1KziIaHOE-DvilmiKGYu48PTcRt0llf7a/view?usp=sharing
+
 **SRS:** https://drive.google.com/file/d/17rrIsBRW3QRNS_Hqi8EMnGekbZB7MVAD/view?usp=sharing
 
 ## What it does
